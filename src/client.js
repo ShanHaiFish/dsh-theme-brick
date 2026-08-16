@@ -111,6 +111,70 @@ const TOKENS = {
   '--dsw-alias-label-primary-bluish': { light: '#7A3414', dark: '#E8C9A0' },
   '--dsw-alias-border-l3': { light: 'rgba(82, 60, 34, 0.24)', dark: 'rgba(244, 232, 214, 0.18)' },
   '--dsw-alias-state-warn-label': { light: '#A16207', dark: '#D9A441' },
+
+  /* ---- 深缝 Static ramps — Phase 3 (see PLAN-PHASE3-DEEPENING.md) ----
+     User decision A "纯 token 深化": components consume the static ramps
+     directly (bypassing the alias layer), leaving cold residuals. The deep
+     seam opens: every CONSUMED step is warmed; the whole derivation tree
+     reaches one temperature. Statics are scheme-invariant in the product
+     (the dark block redefines all 72 identically), so pairs repeat the
+     value — except bluish-60, mirroring the product's own light/dark swap.
+     Consumed-0 steps (bluish-550, deepseek-300/600/900, red-50/100/500/900,
+     blue-100/400, …) are skipped by the no-dead-token rule. */
+
+  /* A. neutral-bluish → warm stone/clay grays (19) */
+  '--dsw-static-neutral-bluish-00': { light: '#FFFFFF', dark: '#FFFFFF' },
+  '--dsw-static-neutral-bluish-50': { light: '#F9F7F2', dark: '#F9F7F2' },
+  '--dsw-static-neutral-bluish-60': { light: '#F5F2EA', dark: '#F9F7F2' },
+  '--dsw-static-neutral-bluish-75': { light: '#F1EDE2', dark: '#F1EDE2' },
+  '--dsw-static-neutral-bluish-100': { light: '#EBE6D7', dark: '#EBE6D7' },
+  '--dsw-static-neutral-bluish-150': { light: '#E8E2D1', dark: '#E8E2D1' },
+  '--dsw-static-neutral-bluish-200': { light: '#E0D9C6', dark: '#E0D9C6' },
+  '--dsw-static-neutral-bluish-300': { light: '#CFC6B1', dark: '#CFC6B1' },
+  '--dsw-static-neutral-bluish-400': { light: '#ADA28B', dark: '#ADA28B' },
+  '--dsw-static-neutral-bluish-500': { light: '#978C76', dark: '#978C76' },
+  '--dsw-static-neutral-bluish-600': { light: '#827763', dark: '#827763' },
+  '--dsw-static-neutral-bluish-700': { light: '#62594B', dark: '#62594B' },
+  '--dsw-static-neutral-bluish-750': { light: '#443C31', dark: '#443C31' },
+  '--dsw-static-neutral-bluish-800': { light: '#373028', dark: '#373028' },
+  '--dsw-static-neutral-bluish-850': { light: '#2E2820', dark: '#2E2820' },
+  '--dsw-static-neutral-bluish-875': { light: '#262119', dark: '#262119' },
+  '--dsw-static-neutral-bluish-900': { light: '#1D1913', dark: '#1D1913' },
+  '--dsw-static-neutral-bluish-950': { light: '#171310', dark: '#171310' },
+  '--dsw-static-neutral-bluish-1000': { light: '#241B12', dark: '#241B12' },
+
+  /* B. deepseek → clay/ember (7): the brand blue disappears entirely */
+  '--dsw-static-deepseek-50': { light: '#F7EEE2', dark: '#F7EEE2' },
+  '--dsw-static-deepseek-100': { light: '#F0E1CC', dark: '#F0E1CC' },
+  '--dsw-static-deepseek-200': { light: '#E4C9A6', dark: '#E4C9A6' },
+  '--dsw-static-deepseek-400': { light: '#C96F2F', dark: '#C96F2F' },
+  '--dsw-static-deepseek-450': { light: '#B95A29', dark: '#B95A29' },
+  '--dsw-static-deepseek-500': { light: '#A84A22', dark: '#A84A22' },
+  '--dsw-static-deepseek-800': { light: '#3B2A17', dark: '#3B2A17' },
+
+  /* C. red/green/amber → earth states (11) */
+  '--dsw-static-red-400': { light: '#E0705A', dark: '#E0705A' },
+  '--dsw-static-red-600': { light: '#B03A2E', dark: '#B03A2E' },
+  '--dsw-static-green-100': { light: '#EDF3E2', dark: '#EDF3E2' },
+  '--dsw-static-green-400': { light: '#84A269', dark: '#84A269' },
+  '--dsw-static-green-500': { light: '#4C7A3E', dark: '#4C7A3E' },
+  '--dsw-static-green-900': { light: '#2E3A24', dark: '#2E3A24' },
+  '--dsw-static-amber-100': { light: '#F7ECD7', dark: '#F7ECD7' },
+  '--dsw-static-amber-400': { light: '#DFA94C', dark: '#DFA94C' },
+  '--dsw-static-amber-500': { light: '#D9A441', dark: '#D9A441' },
+  '--dsw-static-amber-600': { light: '#A16207', dark: '#A16207' },
+  '--dsw-static-amber-900': { light: '#2E2617', dark: '#2E2617' },
+
+  /* D. neutral → warm grays (6): scrollbar tracks and misc */
+  '--dsw-static-neutral-200': { light: '#E2DAC9', dark: '#E2DAC9' },
+  '--dsw-static-neutral-300': { light: '#CFC5B0', dark: '#CFC5B0' },
+  '--dsw-static-neutral-550': { light: '#5C5344', dark: '#5C5344' },
+  '--dsw-static-neutral-600': { light: '#4A4238', dark: '#4A4238' },
+  '--dsw-static-neutral-700': { light: '#3B342A', dark: '#3B342A' },
+  '--dsw-static-neutral-850': { light: '#2A241B', dark: '#2A241B' },
+
+  /* E. blue-900 → clay ink (1): business-chip ink seam */
+  '--dsw-static-blue-900': { light: '#7A3414', dark: '#7A3414' },
 };
 
 /**
