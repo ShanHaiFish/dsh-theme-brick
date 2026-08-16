@@ -1,6 +1,6 @@
 {
   "name": "dsh-theme-brick",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Brick — a restrained, token-only theme layer for DeepSeek Harness Web: warm plaster neutrals, mortar hairlines, one fired-clay accent. 一切皆插件，每一块砖都可承重。",
   "license": "MIT",
   "author": "dsh-brick-builder",

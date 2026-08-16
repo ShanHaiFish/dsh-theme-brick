@@ -17,13 +17,18 @@ Design rationale: [DESIGN.md](./DESIGN.md)（方案：哲学、色板、token �
 ## 安装
 
 ```bash
-# 从本仓库安装（推荐固定 commit）
-dsh plugin --profile web add <this-repo-path-or-git-spec>
-dsh --profile web --dump-config   # 确认 brick 行已注入
+# 从本仓库安装为静态 bundle（推荐固定 commit）
+# 注意：Windows 上路径含空格会被 dsh.ps1 shim 拆断 —— 先放到无空格路径
+# （如 DSH_HOME 下的 plugins-dev 目录，junction 不复制文件）：
+#   New-Item -ItemType Junction -Path $HOME\.dsh\plugins-dev\dsh-theme-brick -Target <仓库路径>
+dsh plugin --profile web add "file:<无空格绝对路径>"
+dsh --profile web --dump-config   # 确认 brick 条目已进入组合树
+
+# 重启 dsh web 使 bundle 生效（bundle 层在启动时组合）
 ```
 
 插件加载即生效；**Settings → General → Brick 主题** 开关可随时关闭（还原默认外观）或重新开启，
-状态持久化。从 profile 移除即完全卸载。
+状态持久化。从 profile 移除（`dsh plugin --profile web remove dsh-theme-brick`）即完全卸载。
 
 ## 开发
 
