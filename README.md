@@ -22,12 +22,14 @@ dsh plugin --profile web add <this-repo-path-or-git-spec>
 dsh --profile web --dump-config   # 确认 brick 行已注入
 ```
 
-插件加载即生效；从 profile 移除即还原。无需设置项（一切皆插件：要关就卸）。
+插件加载即生效；**Settings → General → Brick 主题** 开关可随时关闭（还原默认外观）或重新开启，
+状态持久化。从 profile 移除即完全卸载。
 
 ## 开发
 
 ```bash
 node scripts/build.mjs   # 由 src/client.js 生成 lib/client.js（__ModuleLoader__ bundle）
+node scripts/verify-plugin.mjs   # 物化 + token 门禁 + 开关逻辑测试
 node --check lib/client.js
 ```
 

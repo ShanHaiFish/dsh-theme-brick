@@ -16,6 +16,14 @@
  *     no UI, no settings. The layer composes with every other plugin's token
  *     layers and removes cleanly on stop.
  *
+ * Phase 4 (see PLAN-PHASE4-SWITCH.md): the one piece of UI the product's own
+ * philosophy warrants — a Settings → General row with an on/off switch, so a
+ * statically installed bundle can be disabled without uninstalling. The row
+ * follows the shipped Appearance-row pattern (settings.general.item seat,
+ * store + locale + inject face), persists to localStorage, and toggles the
+ * override layer in place. The layer itself is unchanged: one service call,
+ * composable and removable.
+ *
  * The single platform surface this plugin touches:
  *   theme.overrideTokens(source, tokens) — Client theme service
  *   (provided by @deepseek-ai/dsh-client-ui-theme, declared in dsh.client.inject).
@@ -177,21 +185,231 @@ const TOKENS = {
   '--dsw-static-blue-900': { light: '#7A3414', dark: '#7A3414' },
 };
 
-/**
- * Hard dependency on the theme registry service. Cordis waits for the
- * service before running apply; dsh.client.inject declares the package
- * that provides it.
- */
-const inject = ['theme'];
+/* ============ 2. On/off persistence (Phase 4) ============
+   localStorage is the sanctioned bundle-plugin persistence (the Host
+   settings wire only allowlists namespaces; same convention as the
+   ecosystem's settings rows). Default ON: the plugin's single job is to
+   apply the layer — the switch exists to turn it OFF. */
+
+const STORAGE_KEY = 'dsh-theme-brick:enabled';
+
+function readEnabled() {
+  try {
+    return window.localStorage.getItem(STORAGE_KEY) !== '0';
+  } catch {
+    return true;
+  }
+}
+
+function writeEnabled(enabled) {
+  try {
+    window.localStorage.setItem(STORAGE_KEY, enabled ? '1' : '0');
+  } catch {
+    // storage unavailable — the preference stays process-local
+  }
+}
+
+/* ============ 3. Settings row (Phase 4) ============
+   Registered into `settings.general.item` (order 15, between the shipped
+   Appearance row at 10 and Composer Enter at 20), following the exact
+   pattern of the product's own Appearance row: store + locale + inject
+   face, row draws its own internals, inline styles only (theme CSS
+   variables, adapts to light/dark automatically) — no global CSS. */
+
+const SETTINGS_NS = 'settings.brick';
+
+const zh = {
+  'brick.title': 'Brick 主题',
+  'brick.desc': '暖石膏与火烧黏土的主题层，关闭即还原默认外观。',
+  'brick.switchLabel': 'Brick 主题开关',
+};
+
+const en = {
+  'brick.title': 'Brick theme',
+  'brick.desc': 'Warm plaster & fired-clay theme layer; off restores the default look.',
+  'brick.switchLabel': 'Brick theme switch',
+};
+
+// Bundle factories receive `require`; dynamic client bodies get the page
+// global. One binding serves both (the shell's module table resolves
+// 'react', as the ecosystem's bundles do).
+const React = (typeof require === 'function') ? require('react') : globalThis.React;
+
+/** Row geometry, drawn with theme tokens so it follows any active theme. */
+const ROW_STYLE = {
+  borderBottom: '1px solid var(--dsw-alias-border-l2)',
+  display: 'flex',
+  flexDirection: 'column',
+  gap: '8px',
+  padding: '16px 0',
+};
+const TITLE_STYLE = {
+  color: 'var(--dsw-alias-label-primary)',
+  fontSize: 14,
+  fontWeight: 400,
+  lineHeight: '22px',
+};
+const DESC_STYLE = {
+  color: 'var(--dsw-alias-label-tertiary)',
+  fontSize: 12,
+  lineHeight: '18px',
+};
+
+function switchStyle(enabled) {
+  return {
+    position: 'relative',
+    flex: 'none',
+    width: 40,
+    height: 22,
+    borderRadius: 11,
+    border: '1px solid var(--dsw-alias-border-l2)',
+    background: enabled ? 'var(--dsw-alias-brand-primary)' : 'var(--dsw-alias-bg-layer-3)',
+    cursor: 'pointer',
+    padding: 0,
+    transition: 'background 0.2s, border-color 0.2s',
+  };
+}
+
+function knobStyle(enabled) {
+  return {
+    position: 'absolute',
+    top: 1,
+    left: enabled ? 20 : 1,
+    width: 18,
+    height: 18,
+    borderRadius: 9,
+    background: enabled ? 'var(--dsw-alias-bg-layer-1)' : 'var(--dsw-alias-label-tertiary)',
+    transition: 'left 0.2s',
+  };
+}
 
 /**
- * Apply the layer. Returning the disposer ties it to this plugin's fiber:
- * stop / update / unload removes exactly this layer and restores whatever
- * it covered — the platform's compose-and-restore semantics.
+ * The settings row: title, description, and a role="switch" control.
+ * Reads state through useStore, writes through the injected face —
+ * exactly the shipped Appearance-row prop contract.
+ */
+function BrickRow({ t, useStore, setEnabled }) {
+  const enabled = useStore((s) => s.enabled);
+  return React.createElement('div', { style: ROW_STYLE }, [
+    React.createElement('div', { style: TITLE_STYLE }, t('brick.title')),
+    React.createElement('div', { style: DESC_STYLE }, t('brick.desc')),
+    React.createElement('button', {
+      type: 'button',
+      role: 'switch',
+      'aria-checked': enabled,
+      'aria-label': t('brick.switchLabel'),
+      onClick: (event) => {
+        setEnabled(!enabled);
+        // drop focus so a stale focus ring never outlives the toggle
+        event.currentTarget.blur();
+      },
+      style: switchStyle(enabled),
+    }, [
+      React.createElement('span', { style: knobStyle(enabled) }),
+    ]),
+  ]);
+}
+
+/**
+ * Contract-faithful StoreHandle/StoreInstance (the framework-neutral
+ * contract in dsh-client-ui-slots/store.d.ts): spec + create() →
+ * { actions, getSnapshot, subscribe, clearPersisted }. Implemented by
+ * hand so the bundle and the dynamic verification copy share one source
+ * (no require of the runtime package needed).
+ */
+function createBrickStore() {
+  return {
+    spec: {
+      init: () => ({ enabled: true, revision: -1 }),
+      actions: {
+        sync(d, enabled, revision) {
+          if (revision <= d.revision) return;
+          d.enabled = enabled;
+          d.revision = revision;
+        },
+      },
+    },
+    create() {
+      const state = this.spec.init();
+      const listeners = new Set();
+      return {
+        actions: {
+          sync(enabled, revision) {
+            if (revision <= state.revision) return;
+            state.enabled = enabled;
+            state.revision = revision;
+            for (const fn of listeners) fn();
+          },
+        },
+        getSnapshot: () => state,
+        subscribe(fn) {
+          listeners.add(fn);
+          return () => listeners.delete(fn);
+        },
+        clearPersisted() {},
+      };
+    },
+  };
+}
+
+/**
+ * Hard dependencies: the theme registry service, the slot system, and the
+ * locale registry (the settings row's three services). Cordis waits for
+ * them before running apply.
+ */
+const inject = ['theme', 'slots', 'locale'];
+
+/**
+ * Apply the plugin: apply the layer (unless the switch is off), register
+ * the Settings → General row, and tie the layer's lifetime to this fiber.
+ * The disposer returned here removes the layer exactly once; the switch
+ * re-applies/removes it in place without touching the fiber.
  */
 function apply(ctx) {
-  const dispose = ctx.theme.overrideTokens('dsh-theme-brick', TOKENS);
-  return () => dispose();
+  const enabled = readEnabled();
+  let disposeLayer = enabled ? ctx.theme.overrideTokens('dsh-theme-brick', TOKENS) : null;
+
+  let bound = null;
+  let revision = 0;
+  const syncEnabled = (next) => {
+    if (bound) bound.sync(next, ++revision);
+  };
+
+  const setEnabled = (next) => {
+    writeEnabled(next);
+    if (next && !disposeLayer) {
+      disposeLayer = ctx.theme.overrideTokens('dsh-theme-brick', TOKENS);
+    } else if (!next && disposeLayer) {
+      disposeLayer();
+      disposeLayer = null;
+    }
+    syncEnabled(next);
+  };
+
+  ctx.effect(() => ctx.locale.register(SETTINGS_NS, { zh, en }), 'dsh-theme-brick: settings row dictionaries');
+
+  const injected = (actions) => {
+    bound = actions;
+    syncEnabled(readEnabled());
+    return { setEnabled };
+  };
+
+  const store = createBrickStore();
+  ctx.slots.inject('settings.general.item', () => ctx.slots.register({
+    name: 'settings.general.item',
+    id: 'brick',
+    order: 15,
+    store,
+    locale: SETTINGS_NS,
+    inject: injected,
+  }, BrickRow));
+
+  return () => {
+    if (disposeLayer) {
+      disposeLayer();
+      disposeLayer = null;
+    }
+  };
 }
 
 module.exports = { TOKENS, inject, apply };
