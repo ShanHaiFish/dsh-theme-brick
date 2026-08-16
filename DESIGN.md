@@ -135,9 +135,10 @@
 
 1. `node --check` 校验 lib 产物语法。
 2. Bundle 冒烟测试（镜像浏览器加载器）：注册 factory → 物化 → 导出 `{ TOKENS, inject, apply }`，零 require；34 个 token 全部通过 `validateOverrides` 的 `{ light, dark }` 形状校验；`apply()` 返回 disposer，dispose 语义正常。
-3. WCAG AA 实测：17 组关键前景/背景对比全部达标（正文 4.5:1，弱化角色 3:1），数值见 §3 色板表。
-4. 以动态 Cordis 插件加载同一份 client 逻辑，直接作用于本 GUI —— 运行成功即本页呈现 Brick 层（面、缝、墨、色、态全部生效）。
-5. 停止插件 → 主题层移除 → 页面还原默认（disposer 语义）。
+3. **Token 名存在性**：逐一扫描产品全部样式表（web-frontend dist + client-ui-theme styles，354 个 `--dsw-*` 名），34 个 Brick token 全部命中 —— 无死 token（`overrideTokens` 不校验名称，此项检查排除了"拼写错误导致静默失效"）。
+4. WCAG AA 实测：17 组关键前景/背景对比全部达标（正文 4.5:1，弱化角色 3:1），数值见 §3 色板表。
+5. 以动态 Cordis 插件加载同一份 client 逻辑，直接作用于本 GUI —— 运行成功即本页呈现 Brick 层（面、缝、墨、色、态全部生效）。*（待用户在 Run 卡片批准后完成最后一步）*
+6. 停止插件 → 主题层移除 → 页面还原默认（disposer 语义）。
 
 ---
 
