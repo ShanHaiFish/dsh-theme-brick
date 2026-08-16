@@ -37,13 +37,22 @@ const BUNDLE_HEADER = `/**
  */
 `;
 
+// Per-target React binding: the bundle resolves 'react' through the shell
+// module table (require), while the dynamic client half forbids require —
+// there React is a closure symbol, so the declaration line is removed.
+const REACT_LINE = /^const React = \(typeof require.*$/m;
+const BUNDLE_REACT = `const React = require('react');`;
+
+const bundleBody = body.replace(REACT_LINE, BUNDLE_REACT);
+const dynamicBody = body.replace(REACT_LINE, '');
+
 const bundle = `${BUNDLE_HEADER}window.__ModuleLoader__.load({
 	id: "dsh-theme-brick",
 	factory: (require) => {
 		var module = { exports: {} };
 		var exports = module.exports;
 		Object.defineProperty(exports, Symbol.toStringTag, { value: "Module" });
-${body
+${bundleBody
   .split('\n')
   .map((line) => '\t\t' + line)
   .join('\n')}
@@ -52,7 +61,16 @@ ${body
 });
 `;
 
-const dynamic = `${body.replace(
+// Guard: no require() may survive in the dynamic variant's CODE (comments
+// may mention the bundle binding for documentation).
+const dynamicCodeLines = dynamicBody.split('\n').filter((line) => !/^\s*\/\//.test(line));
+if (dynamicCodeLines.some((line) => line.includes('require('))) {
+  throw new Error('build: dynamic variant must not contain require()');
+}
+
+// The dynamic variant is a plain function body: the `module.exports` tail
+// becomes `return`.
+const dynamic = `${dynamicBody.replace(
   'module.exports = { TOKENS, inject, apply };',
   'return { TOKENS, inject, apply };',
 )}

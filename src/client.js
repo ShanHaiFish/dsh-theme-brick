@@ -230,9 +230,10 @@ const en = {
   'brick.switchLabel': 'Brick theme switch',
 };
 
-// Bundle factories receive `require`; dynamic client bodies get the page
-// global. One binding serves both (the shell's module table resolves
-// 'react', as the ecosystem's bundles do).
+// React binding — build.mjs rewrites this exact line per target:
+//   bundle:  const React = require('react');          (shell module table)
+//   dynamic: (line removed — React is a closure symbol of the dynamic
+//            client half; its require is a trap that throws)
 const React = (typeof require === 'function') ? require('react') : globalThis.React;
 
 /** Row geometry, drawn with theme tokens so it follows any active theme. */
