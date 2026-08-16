@@ -127,10 +127,28 @@ check('inject face exposes setEnabled', typeof face.setEnabled === 'function');
 check('inject bind syncs current state', instance.getSnapshot().enabled === true && instance.getSnapshot().revision === 1);
 
 // toggle off → layer disposed
+const snapBeforeOff = instance.getSnapshot();
 face.setEnabled(false);
 check('off: layer disposed', layerActive === false && disposals === 1);
 check('off: store synced', instance.getSnapshot().enabled === false && instance.getSnapshot().revision === 2);
 check('off: subscribers notified', notified >= 1);
+check('uSES: snapshot reference CHANGES after sync', instance.getSnapshot() !== snapBeforeOff);
+
+// uSES render simulation — React's useSyncExternalStore bails out when
+// getSnapshot returns the same reference; the reported bug was an in-place
+// mutation leaving the switch UI frozen while the theme still toggled.
+let lastSnap = instance.getSnapshot();
+let uSESrenders = 0;
+const uSESRender = () => {
+  const snap = instance.getSnapshot();
+  if (snap !== lastSnap) {
+    lastSnap = snap;
+    uSESrenders += 1;
+  }
+};
+instance.subscribe(uSESRender);
+face.setEnabled(true); // on again → must trigger a uSES re-render
+check('uSES render simulation: re-render fires on toggle', uSESrenders >= 1 && lastSnap.enabled === true);
 
 // toggle on → re-applied
 face.setEnabled(true);
