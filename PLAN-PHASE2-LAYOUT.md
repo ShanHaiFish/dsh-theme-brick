@@ -146,7 +146,7 @@ center:  viewport - s - d0        // 流体，无上限
 1. 新增 token 通过平台 `{ light, dark }` 形状校验（validateOverrides 契约）。
 2. 名称存在性检查：全部 44 个 token 均在产品样式表中命中；消费次数 ≥1（701 文件全量扫描实证，见 §2.1 表）。
 3. `node --check` + 包完整性检查（`scripts/check-package.mjs`）。
-4. 动态插件更新（pkg-2）实机验证：GUI 上弹层/菜单投影转暖、元数据文字与芯片面转暖；`cordis_stop` 还原。
+4. **动态插件更新（已完成）**：`brick-1/pkg-2`（安全审查 ALLOW 0/300）激活成功 —— 本 GUI 呈现阶段二效果：弹层/菜单投影转暖、元数据文字与芯片面转暖；`cordis_stop` 可随时还原。
 5. 对比度不受影响（阴影不承载文字；warn-label 对比度反而提升）。
 
 ---
