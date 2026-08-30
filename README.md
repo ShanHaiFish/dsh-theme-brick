@@ -6,9 +6,12 @@
 
 A restrained, **token-only** theme layer for [DeepSeek Harness](https://deepseek.com/harness/) Web — warm plaster neutrals, mortar hairlines, one fired-clay accent, and a Settings on/off switch.
 
-[![MIT](https://img.shields.io/badge/license-MIT-8B4513.svg)](LICENSE)
-[![dsh plugin](https://img.shields.io/badge/dsh-plugin-0969da.svg)](#)
-[![PRs Welcome](https://img.shields.io/badge/PRs-welcome-brightgreen.svg)](https://github.com/ShanHaiFish/dsh-theme-brick/pulls)
+[![npm version](https://img.shields.io/npm/v/dsh-theme-brick.svg)](https://www.npmjs.com/package/dsh-theme-brick)
+[![npm downloads](https://img.shields.io/npm/dt/dsh-theme-brick.svg)](https://www.npmjs.com/package/dsh-theme-brick)
+[![GitHub stars](https://img.shields.io/github/stars/ShanHaiFish/dsh-theme-brick.svg)](https://github.com/ShanHaiFish/dsh-theme-brick)
+[![GitHub issues](https://img.shields.io/github/issues/ShanHaiFish/dsh-theme-brick.svg)](https://github.com/ShanHaiFish/dsh-theme-brick/issues)
+[![last commit](https://img.shields.io/github/last-commit/ShanHaiFish/dsh-theme-brick.svg)](https://github.com/ShanHaiFish/dsh-theme-brick)
+[![license MIT](https://img.shields.io/badge/license-MIT-8B4513.svg)](LICENSE)
 
 </div>
 
