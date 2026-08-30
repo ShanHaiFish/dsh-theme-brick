@@ -82,6 +82,9 @@ if (!dynamic.includes('return { TOKENS, inject, apply };')) {
 
 mkdirSync(join(root, 'lib'), { recursive: true });
 writeFileSync(join(root, 'lib', 'client.js'), bundle, 'utf8');
-writeFileSync(join(root, 'lib', 'client.dynamic.js'), dynamic, 'utf8');
+// The dynamic variant is a build byproduct for in-session dynamic-Plugin
+// verification only — it must never be npm-published, so it lives outside
+// lib/ (which `files` ships).
+writeFileSync(join(root, 'scripts', 'client.dynamic.js'), dynamic, 'utf8');
 
-console.log('built lib/client.js and lib/client.dynamic.js');
+console.log('built lib/client.js and scripts/client.dynamic.js');

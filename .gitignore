@@ -7,4 +7,4 @@ profiles/
 *.tsbuildinfo
 
 # build byproduct used only for in-session dynamic verification
-lib/client.dynamic.js
+scripts/client.dynamic.js

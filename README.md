@@ -1,53 +1,92 @@
-# dsh-brick-builder · dsh-theme-brick
+<div align="center">
 
-> 一切皆插件 —— 每一块砖都可承重。A restrained, token-only theme layer for DeepSeek Harness Web.
+# dsh-theme-brick · 砌砖 / Brick
 
-**Brick（砖）** 是一个纯 Client 的 DSH 主题插件：用 `theme.overrideTokens()` 叠一层 token 覆盖层，
-把界面从"冷灰蓝玻璃"转成"暖石膏与火烧黏土"——面是材料、缝是灰缝、色是一砖一色、态是土色系。
-没有 DOM hack、没有全局 CSS、没有动画、没有新 UI；卸载即完全还原。
+**一切皆插件，每一块砖都可承重。*Every plugin is a brick: load-bearing, replaceable, honest.***
 
-Design rationale: [DESIGN.md](./DESIGN.md)（方案：哲学、色板、token 映射、兼容性）
+A restrained, **token-only** theme layer for [DeepSeek Harness](https://deepseek.com/harness/) Web — warm plaster neutrals, mortar hairlines, one fired-clay accent, and a Settings on/off switch.
 
-## 效果
+[![MIT](https://img.shields.io/badge/license-MIT-8B4513.svg)](LICENSE)
+[![dsh plugin](https://img.shields.io/badge/dsh-plugin-0969da.svg)](#)
+[![PRs Welcome](https://img.shields.io/badge/PRs-welcome-brightgreen.svg)](https://github.com/ShanHaiFish/dsh-theme-brick/pulls)
 
-- 浅色：石灰石膏面 + 纯纸升层 + 暖褐灰缝 + 墨色正文 + **火烧黏土**强调（`#A84A22`）
-- 深色：窑灰暖黑 + 暖象牙墨 + **余烬**强调（`#E0843F`）
-- 一处有意的二元：文字是温的，代码（markdown 代码块）保持冷调
+</div>
 
-## 安装
+---
+
+## Why Brick
+
+The folder name says it: **bricks**. DSH's architecture is plugs-within-plugs, a wall of bricks —
+each unit load-bearing and interchangeable. So the theme follows **masonry**, not decoration:
+
+- **面是材料** — surfaces read as limewashed plaster / paper / kiln clay, not glowing glass.
+- **缝是灰缝** — borders are honest, even mortar hairlines with a warm undertone.
+- **一砖一色** — a single *fired-clay / ember* accent, carried through the exact channels the product itself uses for its brand blue.
+- **克制是纪律** — one `theme.overrideTokens()` call. No DOM hacking, no global CSS, no animation, no new chrome.
+
+Design rationale: [`DESIGN.md`](DESIGN.md) · phase plans: [`PLAN-PHASE2-LAYOUT.md`](PLAN-PHASE2-LAYOUT.md)
+
+## Features
+
+- **84 live tokens** (verified *defined + consumed*, zero-dead gate) across five phases.
+- **Warm palette, both modes** — light = plaster & paper, dark = kiln & embers.
+- **Settings → General on/off switch** for statically installed bundles: toggle the theme off without uninstalling; state persists in `localStorage`.
+- **Composes with any other plugin** via token layers; removing restores exactly what was covered.
+- **No global CSS** — the switch is drawn entirely with theme CSS variables (auto-adapts to light/dark).
+
+## Install
+
+### As a dsh bundle (recommended)
 
 ```bash
-# 从本仓库安装为静态 bundle（推荐固定 commit）
-# 注意：Windows 上路径含空格会被 dsh.ps1 shim 拆断 —— 先放到无空格路径
-# （如 DSH_HOME 下的 plugins-dev 目录，junction 不复制文件）：
-#   New-Item -ItemType Junction -Path $HOME\.dsh\plugins-dev\dsh-theme-brick -Target <仓库路径>
-dsh plugin --profile web add "file:<无空格绝对路径>"
-dsh --profile web --dump-config   # 确认 brick 条目已进入组合树
+# From a published release / registry:
+dsh plugin --profile web add dsh-theme-brick
 
-# 重启 dsh web 使 bundle 生效（bundle 层在启动时组合）
+# Or from this repository (Windows note: a path with spaces breaks through the
+# dsh.ps1 shim — put it on a space-free path first; a junction copies nothing):
+#   New-Item -ItemType Junction -Path $HOME\.dsh\plugins-dev\dsh-theme-brick -Target <repo path>
+dsh plugin --profile web add "file:C:/Users/<you>/.dsh/plugins-dev/dsh-theme-brick"
+
+dsh --profile web --dump-config   # confirm the `brick` loader entry is composed
+dsh web                           # restart to activate (bundle layers compose at boot)
 ```
 
-插件加载即生效；**Settings → General → Brick 主题** 开关可随时关闭（还原默认外观）或重新开启，
-状态持久化。从 profile 移除（`dsh plugin --profile web remove dsh-theme-brick`）即完全卸载。
+The plugin loads and applies on boot (default **on**). Open **Settings → General → Brick 主题** to toggle it
+off (restores the default look) or on; the choice persists across reloads. To fully uninstall:
+`dsh plugin --profile web remove dsh-theme-brick`.
 
-## 开发
+> **Golden triangle** for a dsh bundle: the npm `name`, the patch layer `name`, and the `client.js`
+> `__ModuleLoader__.load({ id })` must all be equal. This package satisfies it (`dsh-theme-brick`
+> everywhere). See the [dsh plugin install guide](https://deepseek-harness.github.io/deepseek-harness/develop/basic/publish).
+
+### Developing locally
 
 ```bash
-node scripts/build.mjs   # 由 src/client.js 生成 lib/client.js（__ModuleLoader__ bundle）
-node scripts/verify-plugin.mjs   # 物化 + token 门禁 + 开关逻辑测试
+node scripts/build.mjs          # src/client.js -> lib/client.js (__ModuleLoader__ bundle)
+node scripts/verify-plugin.mjs  # materialize + token gate + on/off switch logic tests
 node --check lib/client.js
 ```
 
-## 包结构
+## Package layout
 
 ```
-lib/client.js         浏览器 half（bundle，运行时由 dsh-client-modules 加载）
-lib/index.js          Host half（无操作占位）
-src/client.js         可读源码（token 映射的唯一事实来源）
-cordis.patch.yml      profile 补丁：注入 loader 条目
-DESIGN.md             设计方案
+lib/client.js         browser half (bundle; served at /plugins/dsh-theme-brick/client.js)
+lib/index.js          host half (no-op loader entry)
+src/client.js         readable source of truth (token map + switch); build transpiles it
+cordis.patch.yml      profile patch — injects the `brick` loader entry
+DESIGN.md             design rationale (philosophy, palette, token map, compatibility)
+PLAN-PHASE*.md        phase-by-phase plans
+scripts/*             build + verification tooling
 ```
+
+## Contributing
+
+PRs welcome. Design decisions are recorded in `DESIGN.md` and the phase plans — please read them before
+changing tokens. Road rules: override only tokens actually *consumed* by the product (the
+`scripts/sweep-tokens.mjs` gate enforces it); keep every change composable and reversible; add a regression
+check to `scripts/verify-plugin.mjs` when behavior changes; and respect **restraint** — no DOM hacking, no
+global CSS selectors, no decorative animation.
 
 ## License
 
-MIT
+[MIT](LICENSE) © [ShanHaiFish](https://github.com/ShanHaiFish)
